@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeLife Saúde — Painel Administrativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & VARS ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* WeLife Brand Colors — extraídas da logomarca */
+  --navy:        #1C3240;   /* azul petróleo escuro — "We" da logo */
+  --navy-mid:    #243D4E;   /* variação média */
+  --navy-light:  #2E4F63;   /* variação clara */
+  --teal:        #7DB1AD;   /* verde-água — "life" da logo */
+  --teal-dark:   #5D9490;   /* teal escurecido */
+  --teal-darker: #3D7470;   /* teal mais escuro */
+  --teal-light:  #C5DDDB;   /* teal claro */
+  --teal-pale:   #EBF4F3;   /* teal palido — fundos */
+
+  --white:       #FFFFFF;
+  --gray-bg:     #F5F7F9;
+  --gray-1:      #EDF0F2;
+  --gray-2:      #D5DDE2;
+  --gray-3:      #9AADB8;
+  --gray-4:      #5E7A89;
+  --text:        #1C3240;
+  --text-soft:   #4A6475;
+  --text-muted:  #8AA0B0;
+
+  --danger:      #E24B4A;
+  --danger-bg:   #FEF0F0;
+  --warning:     #E89C3A;
+  --warning-bg:  #FEF6EC;
+  --success:     #3AAE8F;
+  --success-bg:  #EBF7F3;
+  --info:        #3A84C8;
+  --info-bg:     #EEF5FD;
+
+  --sidebar-w:   268px;
+  --header-h:    64px;
+  --radius-sm:   8px;
+  --radius:      12px;
+  --radius-lg:   16px;
+  --shadow-sm:   0 1px 3px rgba(28,50,64,.07), 0 1px 2px rgba(28,50,64,.04);
+  --shadow:      0 4px 16px rgba(28,50,64,.10), 0 1px 4px rgba(28,50,64,.06);
+  --shadow-lg:   0 8px 32px rgba(28,50,64,.16), 0 2px 8px rgba(28,50,64,.08);
+  --transition:  .18s cubic-bezier(.4,0,.2,1);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--gray-bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== LOGIN ===== */
+#login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+#login-screen::before {
+  content: '';
+  position: absolute;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: rgba(125,177,173,.08);
+  top: -250px; right: -200px;
+}
+#login-screen::after {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: rgba(125,177,173,.05);
+  bottom: -200px; left: -150px;
+}
+
+/* Decorative teal line */
+#login-screen .deco-line {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--teal-darker), var(--teal), var(--teal-dark));
+}
+
+.login-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 48px 44px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.25);
+  position: relative;
+  z-index: 1;
+  animation: slideUp .4s ease;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.login-logo img {
+  height: 48px;
+  display: block;
+  margin: 0 auto 16px;
+}
+.login-logo p {
+  font-size: 13px;
+  color: var(--text-soft);
+  margin-top: 4px;
+}
+
+.login-badge {
+  background: var(--teal-pale);
+  color: var(--teal-darker);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 24px;
+  border: 1px solid var(--teal-light);
+}
+
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+  letter-spacing: .2px;
+}
+.form-group input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--gray-2);
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  color: var(--text);
+  background: var(--white);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+.form-group input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(125,177,173,.18);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  margin-top: 4px;
+  letter-spacing: .2px;
+}
+.btn-primary:hover {
+  background: var(--navy-light);
+  box-shadow: 0 4px 16px rgba(28,50,64,.3);
+  transform: translateY(-1px);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.login-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-top: 14px;
+  display: none;
+  border-left: 3px solid var(--danger);
+}
+.login-hint {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--gray-3);
+}
+
+/* ===== APP LAYOUT ===== */
+#app { display: none; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform var(--transition);
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.sidebar-logo img {
+  height: 34px;
+  display: block;
+  filter: brightness(0) invert(1);
+  opacity: .92;
+}
+.sidebar-logo .admin-tag {
+  font-size: 10.5px;
+  color: var(--teal);
+  font-weight: 600;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  margin-top: 8px;
+  opacity: .85;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 14px 12px;
+}
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.28);
+  padding: 18px 8px 7px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: rgba(255,255,255,.55);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-bottom: 1px;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.nav-item:hover {
+  background: rgba(125,177,173,.1);
+  color: rgba(255,255,255,.85);
+  border-color: rgba(125,177,173,.15);
+}
+.nav-item.active {
+  background: rgba(125,177,173,.18);
+  color: var(--white);
+  border-color: rgba(125,177,173,.3);
+}
+.nav-item.active .nav-dot {
+  background: var(--teal);
+  box-shadow: 0 0 6px rgba(125,177,173,.5);
+}
+.nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid rgba(255,255,255,.25);
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+.nav-item:hover .nav-dot {
+  border-color: var(--teal);
+}
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .8; }
+.nav-item.active svg { opacity: 1; color: var(--teal); }
+
+.sidebar-footer {
+  padding: 14px 12px 20px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,.04);
+}
+.user-avatar {
+  width: 34px; height: 34px;
+  background: var(--teal);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+.user-details { flex: 1; min-width: 0; }
+.user-details strong {
+  display: block;
+  font-size: 13px;
+  color: rgba(255,255,255,.88);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.user-details span {
+  font-size: 11px;
+  color: rgba(255,255,255,.35);
+}
+.btn-logout {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(255,255,255,.3);
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  transition: color var(--transition);
+}
+.btn-logout:hover { color: rgba(255,255,255,.65); }
+
+/* HEADER */
+.header {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-w);
+  right: 0;
+  height: var(--header-h);
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  z-index: 50;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.btn-menu {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-soft);
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.page-breadcrumb {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.page-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -.3px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-date {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.btn-icon {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--gray-1);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--white);
+  cursor: pointer;
+  color: var(--text-soft);
+  transition: all var(--transition);
+}
+.btn-icon:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-pale); }
+.notif-dot { position: relative; }
+.notif-dot::after {
+  content: '';
+  position: absolute;
+  top: -3px; right: -3px;
+  width: 8px; height: 8px;
+  background: var(--danger);
+  border-radius: 50%;
+  border: 2px solid var(--white);
+}
+
+/* MAIN */
+.main {
+  margin-left: var(--sidebar-w);
+  margin-top: var(--header-h);
+  padding: 28px;
+  min-height: calc(100vh - var(--header-h));
+}
+
+/* ===== SECTIONS ===== */
+.section { display: none; animation: fadeIn .25s ease; }
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-1);
+}
+.card-header {
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--gray-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.card-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -.2px;
+}
+.card-body { padding: 24px; }
+.card-footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--gray-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--gray-bg);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* KPI GRID */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.kpi-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px 20px 18px;
+  border: 1px solid var(--gray-1);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition), transform var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--teal);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.kpi-card.danger::after  { background: var(--danger); }
+.kpi-card.warning::after { background: var(--warning); }
+.kpi-card.info::after    { background: var(--info); }
+
+.kpi-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--teal-pale);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+.kpi-card.danger .kpi-icon  { background: var(--danger-bg); }
+.kpi-card.warning .kpi-icon { background: var(--warning-bg); }
+.kpi-card.info .kpi-icon    { background: var(--info-bg); }
+.kpi-icon svg { width: 20px; height: 20px; }
+
+.kpi-label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.kpi-value {
+  font-family: 'Nunito', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -.5px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.kpi-delta {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+}
+.kpi-delta.up   { color: var(--teal-darker); font-weight: 500; }
+.kpi-delta.down { color: var(--danger); font-weight: 500; }
+
+/* TABLES */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+thead th {
+  background: var(--gray-bg);
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--gray-1);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--gray-1);
+  color: var(--text);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--teal-pale); }
+
+/* BADGES */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: .2px;
+}
+.badge-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+.badge-teal    { background: var(--teal-pale);   color: var(--teal-darker); border: 1px solid var(--teal-light); }
+.badge-teal .badge-dot    { background: var(--teal); }
+.badge-danger  { background: var(--danger-bg);   color: var(--danger);      border: 1px solid rgba(226,75,74,.2); }
+.badge-danger .badge-dot  { background: var(--danger); }
+.badge-warning { background: var(--warning-bg);  color: var(--warning);     border: 1px solid rgba(232,156,58,.2); }
+.badge-warning .badge-dot { background: var(--warning); }
+.badge-info    { background: var(--info-bg);     color: var(--info);        border: 1px solid rgba(58,132,200,.2); }
+.badge-info .badge-dot    { background: var(--info); }
+.badge-gray    { background: var(--gray-1);      color: var(--gray-4);      border: 1px solid var(--gray-2); }
+.badge-gray .badge-dot    { background: var(--gray-3); }
+.badge-navy    { background: var(--navy);        color: var(--white); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+  white-space: nowrap;
+  text-decoration: none;
+  letter-spacing: .1px;
+}
+.btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.btn-sm { padding: 7px 13px; font-size: 12.5px; }
+.btn-xs { padding: 4px 10px; font-size: 12px; }
+
+.btn-teal {
+  background: var(--teal);
+  color: var(--navy);
+  font-weight: 700;
+}
+.btn-teal:hover { background: var(--teal-dark); color: var(--white); box-shadow: 0 3px 10px rgba(125,177,173,.35); }
+
+.btn-navy {
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 1px 4px rgba(28,50,64,.2);
+}
+.btn-navy:hover { background: var(--navy-light); box-shadow: 0 3px 10px rgba(28,50,64,.3); }
+
+.btn-outline {
+  background: var(--white);
+  color: var(--text-soft);
+  border: 1.5px solid var(--gray-2);
+}
+.btn-outline:hover { border-color: var(--teal); color: var(--teal-darker); background: var(--teal-pale); }
+
+.btn-ghost {
+  background: none;
+  color: var(--text-soft);
+}
+.btn-ghost:hover { background: var(--gray-1); color: var(--navy); }
+
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1.5px solid rgba(226,75,74,.2);
+}
+.btn-danger:hover { background: var(--danger); color: var(--white); }
+
+/* FORM ELEMENTS */
+.input, .select {
+  padding: 9px 13px;
+  border: 1.5px solid var(--gray-2);
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  color: var(--text);
+  background: var(--white);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.input:focus, .select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(125,177,173,.15);
+}
+.search-box { position: relative; display: inline-flex; align-items: center; }
+.search-box svg { position: absolute; left: 10px; color: var(--gray-3); width: 15px; height: 15px; }
+.search-box .input { padding-left: 33px; min-width: 220px; }
+
+/* GRID */
+.two-col   { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+/* TOOLBAR */
+.toolbar {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
+}
+.toolbar-left, .toolbar-right {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(14,26,34,.55);
+  backdrop-filter: blur(4px);
+  z-index: 200; display: none;
+  align-items: center; justify-content: center; padding: 24px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  width: 100%; max-width: 580px;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn .25s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(.96) translateY(16px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-header {
+  padding: 22px 28px 16px;
+  border-bottom: 1px solid var(--gray-1);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--gray-bg);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.modal-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px; font-weight: 800; color: var(--navy);
+}
+.modal-body { padding: 28px; }
+.modal-footer {
+  padding: 16px 28px 24px;
+  display: flex; justify-content: flex-end; gap: 10px;
+}
+.btn-close-modal {
+  background: none; border: none; cursor: pointer;
+  color: var(--gray-3); display: flex; padding: 4px;
+  border-radius: 6px; transition: color var(--transition);
+}
+.btn-close-modal:hover { color: var(--navy); }
+
+/* FORM ROWS */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-row.single { grid-template-columns: 1fr; }
+.form-row.three  { grid-template-columns: 1fr 1fr 1fr; }
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-field label { font-size: 12px; font-weight: 600; color: var(--text-soft); letter-spacing: .2px; }
+.form-field .input, .form-field .select { width: 100%; height: 40px; }
+.form-section-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 12.5px; font-weight: 800; color: var(--teal-darker);
+  margin: 20px 0 14px; padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--teal-light);
+  text-transform: uppercase; letter-spacing: .6px;
+}
+
+/* DETAIL GRID */
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.detail-item .detail-label {
+  font-size: 10.5px; color: var(--text-muted); font-weight: 700;
+  margin-bottom: 3px; text-transform: uppercase; letter-spacing: .5px;
+}
+.detail-item .detail-value { font-size: 14px; color: var(--navy); font-weight: 600; }
+
+/* CHART */
+.chart-area {
+  height: 200px; background: var(--gray-bg);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: flex-end;
+  justify-content: space-around;
+  padding: 20px 16px 0; gap: 6px;
+}
+.chart-bar {
+  flex: 1; background: var(--teal-light);
+  border-radius: 5px 5px 0 0;
+  transition: background var(--transition);
+  cursor: pointer; position: relative;
+}
+.chart-bar:hover { background: var(--teal); }
+.chart-bar::after {
+  content: attr(data-label);
+  position: absolute; bottom: -20px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 10.5px; color: var(--text-muted); white-space: nowrap;
+}
+
+/* AVATAR */
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--teal-pale); color: var(--teal-darker);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+  flex-shrink: 0; border: 1.5px solid var(--teal-light);
+}
+
+/* TABS */
+.tabs {
+  display: flex; gap: 3px;
+  background: var(--gray-1); padding: 3px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px; width: fit-content;
+}
+.tab {
+  padding: 7px 16px; border-radius: 6px;
+  font-size: 13px; font-weight: 600; color: var(--text-soft);
+  cursor: pointer; transition: all var(--transition);
+  border: none; background: none;
+  font-family: 'Inter', sans-serif;
+}
+.tab.active { background: var(--white); color: var(--navy); box-shadow: var(--shadow-sm); }
+
+/* TOGGLE */
+.toggle { position: relative; width: 40px; height: 22px; display: inline-block; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--gray-2); border-radius: 22px;
+  cursor: pointer; transition: background var(--transition);
+}
+.toggle-slider::before {
+  content: ''; position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; top: 3px;
+  background: white; border-radius: 50%;
+  transition: transform var(--transition);
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.toggle input:checked + .toggle-slider { background: var(--teal); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+/* PROGRESS BAR */
+.progress-bar { height: 6px; background: var(--gray-1); border-radius: 6px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--teal); border-radius: 6px; transition: width .4s ease; }
+.progress-fill.danger  { background: var(--danger); }
+.progress-fill.warning { background: var(--warning); }
+
+/* SIDEBAR MOBILE */
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(14,26,34,.45); z-index: 99;
+}
+
+/* SECTION HEADER */
+.section-header {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 12px;
+  margin-bottom: 22px; flex-wrap: wrap;
+}
+.section-header h2 {
+  font-family: 'Nunito', sans-serif;
+  font-size: 22px; font-weight: 800; color: var(--navy);
+  letter-spacing: -.4px; line-height: 1.2;
+}
+.section-header p {
+  font-size: 13.5px; color: var(--text-soft); margin-top: 3px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  .header { left: 0; }
+  .main { margin-left: 0; padding: 20px 16px; }
+  .btn-menu { display: flex; }
+  .two-col { grid-template-columns: 1fr; }
+  .three-col { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-row.three { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .three-col { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .header-date { display: none; }
+  .login-card { padding: 36px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login-screen">
+  <div class="deco-line"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="data:image/png;base64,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" alt="WeLife Saúde">
+      <p>Painel Administrativo</p>
+    </div>
+    <div style="text-align:center"><span class="login-badge">Acesso Restrito — Equipe Interna</span></div>
+    <div class="form-group">
+      <label>Usuário</label>
+      <input type="text" id="login-user" placeholder="admin@welifesaude.com.br" value="admin">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="login-pass" placeholder="••••••••" value="welife2025">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Entrar no Painel</button>
+    <div class="login-error" id="login-error">Usuário ou senha incorretos. Tente novamente.</div>
+    <p class="login-hint">Demo: admin / welife2025</p>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <img src="data:image/png;base64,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" alt="WeLife Saúde">
+        <div class="admin-tag">Painel Administrativo</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Visão Geral</div>
+      <a class="nav-item active" onclick="showSection('dashboard')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 8a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm8-8a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zm0 8a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+        Dashboard
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+
+      <div class="nav-section-label">Cadastros</div>
+      <a class="nav-item" onclick="showSection('vendedores')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zm8 0a3 3 0 11-6 0 3 3 0 016 0zM9 12a5 5 0 00-5 5H2a7 7 0 0114 0h-2a5 5 0 00-5-5zm8 5a5 5 0 00-5-5v2a3 3 0 013 3h2z"/></svg>
+        Vendedores
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+      <a class="nav-item" onclick="showSection('sindicatos')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 01-1.581.814L10 13.197l-4.419 3.617A1 1 0 014 16V4z" clip-rule="evenodd"/></svg>
+        Sindicatos
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+
+      <div class="nav-section-label">Propostas</div>
+      <a class="nav-item" onclick="showSection('propostas-pf')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/></svg>
+        Contratos PF
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+      <a class="nav-item" onclick="showSection('propostas-pj')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-5L9 4H4zm7 5a1 1 0 10-2 0v1H8a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V9z" clip-rule="evenodd"/></svg>
+        Contratos PJ
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+      <a class="nav-item" onclick="showSection('propostas-sindicato')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg>
+        Via Sindicato
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+
+      <div class="nav-section-label">Financeiro</div>
+      <a class="nav-item" onclick="showSection('financeiro')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg>
+        Comissões
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+      <a class="nav-item" onclick="showSection('clientes')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 5a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V9zm0 5a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z" clip-rule="evenodd"/></svg>
+        Status de Clientes
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+      <a class="nav-item" onclick="showSection('relatorios')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm2 10a1 1 0 10-2 0v3a1 1 0 102 0v-3zm2-3a1 1 0 011 1v5a1 1 0 11-2 0v-5a1 1 0 011-1zm4-1a1 1 0 10-2 0v7a1 1 0 102 0V8z" clip-rule="evenodd"/></svg>
+        Relatórios
+        <span class="nav-dot" style="margin-left:auto"></span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">AD</div>
+        <div class="user-details">
+          <strong>Admin WeLife</strong>
+          <span>Acesso total</span>
+        </div>
+        <button class="btn-logout" onclick="doLogout()" title="Sair">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <button class="btn-menu" onclick="toggleSidebar()">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+      </button>
+      <div>
+        <div class="page-breadcrumb">WeLife Saúde</div>
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="header-date" id="header-date"></span>
+      <button class="btn-icon notif-dot" title="Notificações">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+      </button>
+      <button class="btn-icon" title="Configurações">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="section active" id="section-dashboard">
+      <div class="section-header">
+        <div>
+          <h2>Visão Geral</h2>
+          <p>Resumo do desempenho da carteira WeLife — atualizado hoje</p>
+        </div>
+        <select class="select" style="height:36px;font-size:13px">
+          <option>Março 2025</option><option>Fevereiro 2025</option><option>Janeiro 2025</option>
+        </select>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#7DB1AD"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg></div>
+          <div class="kpi-label">Contratos Ativos</div>
+          <div class="kpi-value">1.284</div>
+          <div class="kpi-delta up">↑ +47 este mês</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#7DB1AD"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg></div>
+          <div class="kpi-label">MRR Recorrente</div>
+          <div class="kpi-value" style="font-size:20px">R$38.540</div>
+          <div class="kpi-delta up">↑ +12.4% vs anterior</div>
+        </div>
+        <div class="kpi-card warning">
+          <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#E89C3A"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg></div>
+          <div class="kpi-label">Aguardando Pgto.</div>
+          <div class="kpi-value">89</div>
+          <div class="kpi-delta" style="color:var(--warning)">6.9% da base</div>
+        </div>
+        <div class="kpi-card danger">
+          <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#E24B4A"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg></div>
+          <div class="kpi-label">Inadimplentes</div>
+          <div class="kpi-value">32</div>
+          <div class="kpi-delta down">↓ 2.5% da base</div>
+        </div>
+        <div class="kpi-card info">
+          <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#3A84C8"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zm8 0a3 3 0 11-6 0 3 3 0 016 0zM9 12a5 5 0 00-5 5H2a7 7 0 0114 0h-2a5 5 0 00-5-5zm8 5a5 5 0 00-5-5v2a3 3 0 013 3h2z"/></svg></div>
+          <div class="kpi-label">Total de Vidas</div>
+          <div class="kpi-value">3.751</div>
+          <div class="kpi-delta up">Média 2.9/contrato</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#7DB1AD"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/></svg></div>
+          <div class="kpi-label">Saldo Asaas</div>
+          <div class="kpi-value" style="font-size:20px">R$12.840</div>
+          <div class="kpi-delta up">Atualizado hoje</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#7DB1AD"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg></div>
+          <div class="kpi-label">Vendas no Mês</div>
+          <div class="kpi-value">47</div>
+          <div class="kpi-delta up">↑ +18% vs anterior</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#7DB1AD"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/></svg></div>
+          <div class="kpi-label">Vendedores Ativos</div>
+          <div class="kpi-value">18</div>
+          <div class="kpi-delta">de 21 cadastrados</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Vendas por Mês — 2025</span>
+            <select class="select" style="height:32px;font-size:12px;padding:4px 9px"><option>2025</option><option>2024</option></select>
+          </div>
+          <div class="card-body">
+            <div class="chart-area" id="chart-vendas"></div>
+            <div style="height:28px"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Distribuição por Plano</span></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px">
+                  <div><strong style="color:var(--navy)">Essencial</strong> <span style="color:var(--text-muted);font-size:12px">R$19,90/vida</span></div>
+                  <span style="color:var(--text-soft);font-size:12px;font-weight:600">612 · 47.7%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:47.7%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px">
+                  <div><strong style="color:var(--navy)">Especial</strong> <span style="color:var(--text-muted);font-size:12px">R$29,90/vida</span></div>
+                  <span style="color:var(--text-soft);font-size:12px;font-weight:600">438 · 34.1%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:34.1%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px">
+                  <div><strong style="color:var(--navy)">Plus</strong> <span style="color:var(--text-muted);font-size:12px">R$49,90/vida</span></div>
+                  <span style="color:var(--text-soft);font-size:12px;font-weight:600">234 · 18.2%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:18.2%"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:24px">
+              <div style="flex:1;background:var(--gray-bg);border-radius:var(--radius-sm);padding:14px;text-align:center;border:1px solid var(--gray-1)">
+                <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:800;color:var(--navy)">684</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;font-weight:600">PF</div>
+              </div>
+              <div style="flex:1;background:var(--gray-bg);border-radius:var(--radius-sm);padding:14px;text-align:center;border:1px solid var(--gray-1)">
+                <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:800;color:var(--navy)">391</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;font-weight:600">PJ</div>
+              </div>
+              <div style="flex:1;background:var(--gray-bg);border-radius:var(--radius-sm);padding:14px;text-align:center;border:1px solid var(--gray-1)">
+                <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:800;color:var(--navy)">209</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;font-weight:600">Sindicato</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Ranking de Vendedores — Mês Atual</span>
+            <button class="btn btn-outline btn-sm" onclick="showSection('vendedores')">Ver todos</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Vendedor</th><th>Código</th><th>Contratos</th><th>Vidas</th><th>Receita gerada</th><th>Comissão</th><th>Status</th></tr></thead>
+              <tbody id="top-vendedores-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENDEDORES -->
+    <section class="section" id="section-vendedores">
+      <div class="section-header">
+        <div><h2>Gestão de Vendedores</h2><p>Cadastro, comissões e controle de acesso da equipe de vendas</p></div>
+        <button class="btn btn-navy" onclick="openModal('modal-vendedor')">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+          Novo Vendedor
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+            <input type="text" class="input" placeholder="Nome, código WL, CPF..." oninput="filterVendedores(this.value)">
+          </div>
+          <select class="select" onchange="filterVendedoresStatus(this.value)">
+            <option value="">Todos os status</option>
+            <option value="ativo">Ativos</option>
+            <option value="inativo">Inativos</option>
+          </select>
+        </div>
+        <span style="font-size:13px;color:var(--text-muted)" id="vendedores-count"></span>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Vendedor</th><th>Código</th><th>CPF</th><th>WhatsApp</th><th>Banco</th><th>Comissão</th><th>Contratos</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="vendedores-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SINDICATOS -->
+    <section class="section" id="section-sindicatos">
+      <div class="section-header">
+        <div><h2>Sindicatos & Associações</h2><p>Parceiros estipulantes e suas comissões mensais</p></div>
+        <button class="btn btn-navy" onclick="openModal('modal-sindicato')">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+          Novo Sindicato
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+          <input type="text" class="input" placeholder="Buscar sindicato..." oninput="filterSindicatos(this.value)">
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Sindicato / Associação</th><th>CNPJ</th><th>Responsável</th><th>WhatsApp</th><th>Comissão</th><th>Empresas</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="sindicatos-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPOSTAS PF -->
+    <section class="section" id="section-propostas-pf">
+      <div class="section-header">
+        <div><h2>Contratos Pessoa Física</h2><p>Todos os contratos PF emitidos pela WeLife</p></div>
+        <button class="btn btn-outline btn-sm">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          Exportar CSV
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+            <input type="text" class="input" placeholder="Nome, CPF, vendedor..." oninput="filterPF(this.value)">
+          </div>
+          <select class="select" onchange="filterPFStatus(this.value)"><option value="">Todos os status</option><option value="ativo">Adimplente</option><option value="inadimplente">Inadimplente</option><option value="aguardando">Aguardando</option></select>
+          <select class="select" onchange="filterPFPlano(this.value)"><option value="">Todos os planos</option><option value="Essencial">Essencial</option><option value="Especial">Especial</option><option value="Plus">Plus</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Proposta</th><th>Titular</th><th>CPF</th><th>Plano</th><th>Vidas</th><th>Valor/mês</th><th>Vendedor</th><th>Data</th><th>Pagamento</th><th>Ações</th></tr></thead>
+            <tbody id="pf-body"></tbody>
+          </table>
+        </div>
+        <div class="card-footer">
+          <span style="font-size:12.5px;color:var(--text-muted)" id="pf-count"></span>
+          <span style="font-size:13px;font-weight:600;color:var(--navy)">Total: <span id="pf-total-val">—</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPOSTAS PJ -->
+    <section class="section" id="section-propostas-pj">
+      <div class="section-header">
+        <div><h2>Contratos Pessoa Jurídica</h2><p>Empresas e MEIs com contratos ativos</p></div>
+        <button class="btn btn-outline btn-sm">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          Exportar CSV
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+            <input type="text" class="input" placeholder="Razão social, CNPJ..." oninput="filterPJ(this.value)">
+          </div>
+          <select class="select" onchange="filterPJStatus(this.value)"><option value="">Todos os status</option><option value="ativo">Adimplente</option><option value="inadimplente">Inadimplente</option><option value="aguardando">Aguardando</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Proposta</th><th>Empresa</th><th>CNPJ</th><th>Responsável</th><th>Plano</th><th>Vidas</th><th>Valor/mês</th><th>Vendedor</th><th>Data</th><th>Pagamento</th><th>Ações</th></tr></thead>
+            <tbody id="pj-body"></tbody>
+          </table>
+        </div>
+        <div class="card-footer">
+          <span style="font-size:12.5px;color:var(--text-muted)" id="pj-count"></span>
+          <span style="font-size:13px;font-weight:600;color:var(--navy)">Total: <span id="pj-total-val">—</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPOSTAS SINDICATO -->
+    <section class="section" id="section-propostas-sindicato">
+      <div class="section-header">
+        <div><h2>Contratos via Sindicato</h2><p>Estipulantes e subestipulantes — comissões duplas visíveis</p></div>
+        <button class="btn btn-outline btn-sm">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          Exportar CSV
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+          <input type="text" class="input" placeholder="Estipulante, empresa..." oninput="filterSind(this.value)">
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Proposta</th><th>Estipulante</th><th>Subestipulante</th><th>Plano</th><th>Vidas</th><th>Valor/mês</th><th>Com. Sindicato</th><th>Com. Vendedor</th><th>Pagamento</th><th>Ações</th></tr></thead>
+            <tbody id="sind-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINANCEIRO -->
+    <section class="section" id="section-financeiro">
+      <div class="section-header">
+        <div><h2>Financeiro & Comissões</h2><p>Controle de repasses para vendedores e sindicatos</p></div>
+        <select class="select" style="height:36px;font-size:13px"><option>Março 2025</option><option>Fevereiro 2025</option></select>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-bottom:22px">
+        <div class="kpi-card"><div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#7DB1AD"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg></div><div class="kpi-label">Com. Vendedores</div><div class="kpi-value" style="font-size:20px">R$4.280</div><div class="kpi-delta">18 vendedores</div></div>
+        <div class="kpi-card"><div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#7DB1AD"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg></div><div class="kpi-label">Com. Sindicatos</div><div class="kpi-value" style="font-size:20px">R$1.920</div><div class="kpi-delta">5 sindicatos</div></div>
+        <div class="kpi-card"><div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#7DB1AD"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg></div><div class="kpi-label">Total Pago</div><div class="kpi-value" style="font-size:20px">R$3.740</div><div class="kpi-delta up">Liquidado</div></div>
+        <div class="kpi-card info"><div class="kpi-icon"><svg viewBox="0 0 20 20" fill="#3A84C8"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9z" clip-rule="evenodd"/></svg></div><div class="kpi-label">Saldo Asaas</div><div class="kpi-value" style="font-size:20px">R$12.840</div><div class="kpi-delta info" style="color:var(--info)">API conectada</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Comissões por Vendedor</span><button class="btn btn-outline btn-sm">Pagar todos</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Vendedor</th><th>Contratos</th><th>%</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody id="com-vendedores-body"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Comissões — Sindicatos</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Sindicato</th><th>Vidas</th><th>%</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody id="com-sindicatos-body"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="section" id="section-clientes">
+      <div class="section-header">
+        <div><h2>Status de Clientes</h2><p>Situação de pagamento de toda a carteira</p></div>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="tabs">
+            <button class="tab active" onclick="filterClientesTab(this,'todos')">Todos</button>
+            <button class="tab" onclick="filterClientesTab(this,'ativo')">Adimplentes</button>
+            <button class="tab" onclick="filterClientesTab(this,'aguardando')">Aguardando</button>
+            <button class="tab" onclick="filterClientesTab(this,'inadimplente')">Inadimplentes</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+          <input type="text" class="input" placeholder="Buscar cliente..." oninput="filterClientes(this.value)">
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Cliente</th><th>Tipo</th><th>Plano</th><th>Vidas</th><th>Valor/mês</th><th>Vencimento</th><th>Pagamento</th><th>Vendedor</th><th>Ações</th></tr></thead>
+            <tbody id="clientes-body"></tbody>
+          </table>
+        </div>
+        <div class="card-footer">
+          <span style="font-size:12.5px;color:var(--text-muted)" id="clientes-count"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELATÓRIOS -->
+    <section class="section" id="section-relatorios">
+      <div class="section-header">
+        <div><h2>Relatórios</h2><p>Exporte dados por período, tipo de contrato, vendedor ou sindicato</p></div>
+      </div>
+      <div class="two-col" style="margin-bottom:18px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Configurar Exportação</span></div>
+          <div class="card-body">
+            <div class="form-row"><div class="form-field"><label>Período</label><select class="select"><option>Diário</option><option selected>Mensal</option><option>Semanal</option><option>Personalizado</option></select></div><div class="form-field"><label>Referência</label><input type="month" class="input" value="2025-03"></div></div>
+            <div class="form-row"><div class="form-field"><label>Tipo de contrato</label><select class="select"><option>Todos</option><option>PF</option><option>PJ</option><option>Sindicato</option></select></div><div class="form-field"><label>Vendedor</label><select class="select" id="rel-vendedor"><option value="">Todos</option></select></div></div>
+            <div class="form-row single"><div class="form-field"><label>Sindicato</label><select class="select" id="rel-sindicato"><option value="">Todos</option></select></div></div>
+            <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+              <button class="btn btn-teal">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                Exportar CSV
+              </button>
+              <button class="btn btn-outline">Exportar PDF</button>
+              <button class="btn btn-ghost">Pré-visualizar</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Resumo — Março 2025</span></div>
+          <div class="card-body">
+            <div class="detail-grid" style="gap:18px">
+              <div class="detail-item"><div class="detail-label">Contratos emitidos</div><div class="detail-value" style="font-family:'Nunito',sans-serif;font-size:24px;font-weight:800">47</div></div>
+              <div class="detail-item"><div class="detail-label">Receita gerada</div><div class="detail-value" style="font-family:'Nunito',sans-serif;font-size:24px;font-weight:800">R$5.820</div></div>
+              <div class="detail-item"><div class="detail-label">Vidas incluídas</div><div class="detail-value" style="font-family:'Nunito',sans-serif;font-size:24px;font-weight:800">136</div></div>
+              <div class="detail-item"><div class="detail-label">Ticket médio</div><div class="detail-value" style="font-family:'Nunito',sans-serif;font-size:24px;font-weight:800">R$123</div></div>
+              <div class="detail-item"><div class="detail-label">PF</div><div class="detail-value">28 contratos</div></div>
+              <div class="detail-item"><div class="detail-label">PJ</div><div class="detail-value">12 contratos</div></div>
+              <div class="detail-item"><div class="detail-label">Sindicato</div><div class="detail-value">7 contratos</div></div>
+              <div class="detail-item"><div class="detail-label">Comissões</div><div class="detail-value">R$640 gerados</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Histórico de Exportações</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Data</th><th>Formato</th><th>Período</th><th>Filtros</th><th>Usuário</th><th>Ação</th></tr></thead>
+        <tbody>
+          <tr><td>28/03/2025</td><td><span class="badge badge-teal">CSV</span></td><td>Março 2025</td><td>Todos · PF</td><td>Admin WeLife</td><td><button class="btn btn-ghost btn-xs">Baixar</button></td></tr>
+          <tr><td>20/03/2025</td><td><span class="badge badge-info">PDF</span></td><td>Fevereiro 2025</td><td>Todos</td><td>Admin WeLife</td><td><button class="btn btn-ghost btn-xs">Baixar</button></td></tr>
+          <tr><td>15/03/2025</td><td><span class="badge badge-teal">CSV</span></td><td>Fev 2025</td><td>Vendedor: Ana Lima</td><td>Admin WeLife</td><td><button class="btn btn-ghost btn-xs">Baixar</button></td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL VENDEDOR -->
+<div class="modal-overlay" id="modal-vendedor">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Cadastrar Vendedor</span>
+      <button class="btn-close-modal" onclick="closeModal('modal-vendedor')"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section-title">Dados Pessoais</div>
+      <div class="form-row"><div class="form-field"><label>Nome completo *</label><input class="input" type="text" placeholder="Ana Luiza Lima"></div><div class="form-field"><label>Código WL *</label><input class="input" type="text" placeholder="WL-019"></div></div>
+      <div class="form-row"><div class="form-field"><label>CPF *</label><input class="input" type="text" placeholder="000.000.000-00"></div><div class="form-field"><label>E-mail *</label><input class="input" type="email" placeholder="ana@email.com"></div></div>
+      <div class="form-row"><div class="form-field"><label>WhatsApp *</label><input class="input" type="text" placeholder="(11) 99999-0000"></div><div class="form-field"><label>Comissão (%) *</label><input class="input" type="number" placeholder="15" min="0" max="100"></div></div>
+      <div class="form-section-title">Dados Bancários</div>
+      <div class="form-row three"><div class="form-field"><label>Banco</label><input class="input" type="text" placeholder="Nubank"></div><div class="form-field"><label>Agência</label><input class="input" type="text" placeholder="0001"></div><div class="form-field"><label>Conta</label><input class="input" type="text" placeholder="12345-6"></div></div>
+      <div class="form-row"><div class="form-field"><label>Tipo de conta</label><select class="select"><option>Corrente</option><option>Poupança</option><option>PIX</option></select></div><div class="form-field"><label>Chave PIX</label><input class="input" type="text" placeholder="CPF, e-mail ou telefone"></div></div>
+      <div class="form-section-title">Acesso</div>
+      <div class="form-row"><div class="form-field"><label>Senha inicial *</label><input class="input" type="password" placeholder="Mínimo 6 caracteres"></div><div class="form-field"><label>Status</label><select class="select"><option>Ativo</option><option>Inativo</option></select></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-vendedor')">Cancelar</button>
+      <button class="btn btn-navy" onclick="closeModal('modal-vendedor')">Salvar Vendedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SINDICATO -->
+<div class="modal-overlay" id="modal-sindicato">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Cadastrar Sindicato / Associação</span>
+      <button class="btn-close-modal" onclick="closeModal('modal-sindicato')"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section-title">Dados do Sindicato</div>
+      <div class="form-row single"><div class="form-field"><label>Nome / Razão Social *</label><input class="input" type="text" placeholder="Sindicato dos Trabalhadores de..."></div></div>
+      <div class="form-row"><div class="form-field"><label>CNPJ *</label><input class="input" type="text" placeholder="00.000.000/0001-00"></div><div class="form-field"><label>Comissão mensal (%) *</label><input class="input" type="number" placeholder="5" min="0" max="100"></div></div>
+      <div class="form-section-title">Responsável</div>
+      <div class="form-row"><div class="form-field"><label>Nome *</label><input class="input" type="text" placeholder="Nome completo"></div><div class="form-field"><label>WhatsApp *</label><input class="input" type="text" placeholder="(11) 99999-0000"></div></div>
+      <div class="form-row single"><div class="form-field"><label>E-mail</label><input class="input" type="email" placeholder="responsavel@sindicato.org.br"></div></div>
+      <div class="form-section-title">Acesso ao Painel</div>
+      <div class="form-row"><div class="form-field"><label>Login *</label><input class="input" type="text" placeholder="SIND-001"></div><div class="form-field"><label>Senha inicial *</label><input class="input" type="password" placeholder="Mínimo 6 caracteres"></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-sindicato')">Cancelar</button>
+      <button class="btn btn-navy" onclick="closeModal('modal-sindicato')">Salvar Sindicato</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALHE -->
+<div class="modal-overlay" id="modal-detalhe">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-detalhe-title">Detalhes da Proposta</span>
+      <button class="btn-close-modal" onclick="closeModal('modal-detalhe')"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+    </div>
+    <div class="modal-body" id="modal-detalhe-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-detalhe')">Fechar</button>
+      <button class="btn btn-outline">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd"/></svg>
+        Baixar PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VENDEDORES=[
+  {id:1,nome:"Ana Luiza Lima",codigo:"WL-001",cpf:"123.456.789-00",email:"ana@email.com",whatsapp:"(11) 98765-4321",banco:"Nubank",agencia:"0001",conta:"12345-6",tipo_conta:"Corrente",comissao:15,contratos:28,status:"ativo"},
+  {id:2,nome:"Carlos Mendes",codigo:"WL-002",cpf:"987.654.321-00",email:"carlos@email.com",whatsapp:"(11) 91234-5678",banco:"Bradesco",agencia:"1234",conta:"54321-0",tipo_conta:"Corrente",comissao:12,contratos:19,status:"ativo"},
+  {id:3,nome:"Fernanda Rocha",codigo:"WL-003",cpf:"456.789.123-00",email:"fern@email.com",whatsapp:"(21) 99887-6655",banco:"Itaú",agencia:"4321",conta:"98765-4",tipo_conta:"Poupança",comissao:15,contratos:14,status:"ativo"},
+  {id:4,nome:"João Paulo Silva",codigo:"WL-004",cpf:"321.654.987-00",email:"joao@email.com",whatsapp:"(31) 97654-3210",banco:"Caixa",agencia:"0076",conta:"11223-3",tipo_conta:"Corrente",comissao:10,contratos:8,status:"ativo"},
+  {id:5,nome:"Mariana Costa",codigo:"WL-005",cpf:"654.321.987-00",email:"mari@email.com",whatsapp:"(41) 98888-7777",banco:"Santander",agencia:"0100",conta:"44556-7",tipo_conta:"Corrente",comissao:15,contratos:0,status:"inativo"},
+  {id:6,nome:"Ricardo Sousa",codigo:"WL-006",cpf:"789.123.456-00",email:"ricardo@email.com",whatsapp:"(11) 96666-5555",banco:"Inter",agencia:"0001",conta:"77889-0",tipo_conta:"Corrente",comissao:12,contratos:22,status:"ativo"},
+  {id:7,nome:"Tatiana Freitas",codigo:"WL-007",cpf:"159.357.852-00",email:"tati@email.com",whatsapp:"(85) 98765-1234",banco:"Nubank",agencia:"0001",conta:"33221-5",tipo_conta:"PIX",comissao:15,contratos:11,status:"ativo"},
+];
+const SINDICATOS=[
+  {id:1,nome:"SINDISEP — Servidores Públicos",cnpj:"12.345.678/0001-90",responsavel:"Dr. Paulo Henrique",whatsapp:"(11) 3333-4444",email:"contato@sindisep.org.br",comissao:5,empresas:14,status:"ativo"},
+  {id:2,nome:"SINTRAB — Trabalhadores do Comércio",cnpj:"98.765.432/0001-10",responsavel:"Dra. Maria Celeste",whatsapp:"(11) 4444-5555",email:"sintrab@sintrab.org.br",comissao:4,empresas:8,status:"ativo"},
+  {id:3,nome:"ASSOC. SAÚDE & VIDA",cnpj:"11.223.344/0001-55",responsavel:"Sr. Marcos Teles",whatsapp:"(21) 9876-5432",email:"marcos@saudevida.org.br",comissao:6,empresas:5,status:"ativo"},
+  {id:4,nome:"SINDESP — Despachantes",cnpj:"33.445.566/0001-77",responsavel:"Sra. Vera Campos",whatsapp:"(41) 91111-2222",email:"vera@sindesp.org.br",comissao:5,empresas:0,status:"inativo"},
+];
+const PLANOS={
+  "Essencial":{preco:19.90,cls:"badge-teal"},
+  "Especial":{preco:29.90,cls:"badge-info"},
+  "Plus":{preco:49.90,cls:"badge-warning"},
+};
+const STATUS_PAG={
+  "ativo":{label:"Adimplente",cls:"badge-teal"},
+  "inadimplente":{label:"Inadimplente",cls:"badge-danger"},
+  "aguardando":{label:"Aguardando",cls:"badge-warning"},
+  "cancelado":{label:"Cancelado",cls:"badge-gray"},
+};
+const PROPOSTAS_PF=[
+  {id:"WL-PF-0001",titular:"Roberto Alves",cpf:"111.222.333-44",plano:"Essencial",vidas:1,vendedor:"WL-001",data:"01/03/2025",status:"ativo",dependentes:[]},
+  {id:"WL-PF-0002",titular:"Camila Ferreira",cpf:"222.333.444-55",plano:"Especial",vidas:3,vendedor:"WL-001",data:"03/03/2025",status:"ativo",dependentes:["Pedro Ferreira","Lara Ferreira"]},
+  {id:"WL-PF-0003",titular:"Diego Santos",cpf:"333.444.555-66",plano:"Plus",vidas:2,vendedor:"WL-002",data:"05/03/2025",status:"inadimplente",dependentes:["Juliana Santos"]},
+  {id:"WL-PF-0004",titular:"Priscila Nunes",cpf:"444.555.666-77",plano:"Essencial",vidas:1,vendedor:"WL-003",data:"08/03/2025",status:"aguardando",dependentes:[]},
+  {id:"WL-PF-0005",titular:"Eduardo Lima",cpf:"555.666.777-88",plano:"Especial",vidas:4,vendedor:"WL-006",data:"10/03/2025",status:"ativo",dependentes:["Ana Lima","Sofia Lima","Gustavo Lima"]},
+  {id:"WL-PF-0006",titular:"Sabrina Vieira",cpf:"666.777.888-99",plano:"Plus",vidas:2,vendedor:"WL-002",data:"12/03/2025",status:"ativo",dependentes:["Lucas Vieira"]},
+  {id:"WL-PF-0007",titular:"Thiago Carvalho",cpf:"777.888.999-00",plano:"Essencial",vidas:1,vendedor:"WL-007",data:"14/03/2025",status:"ativo",dependentes:[]},
+  {id:"WL-PF-0008",titular:"Bianca Monteiro",cpf:"888.999.000-11",plano:"Especial",vidas:3,vendedor:"WL-004",data:"15/03/2025",status:"inadimplente",dependentes:["Rafa Monteiro","Clara Monteiro"]},
+];
+const PROPOSTAS_PJ=[
+  {id:"WL-PJ-0001",empresa:"Agência Criativa LTDA",cnpj:"12.345.678/0001-00",responsavel:"Flávia Torres",plano:"Especial",vidas:8,vendedor:"WL-001",data:"02/03/2025",status:"ativo"},
+  {id:"WL-PJ-0002",empresa:"TechSol Soluções ME",cnpj:"23.456.789/0001-11",responsavel:"Bruno Castro",plano:"Plus",vidas:15,vendedor:"WL-006",data:"04/03/2025",status:"ativo"},
+  {id:"WL-PJ-0003",empresa:"Mercearia São Paulo ME",cnpj:"34.567.890/0001-22",responsavel:"Sr. José Neto",plano:"Essencial",vidas:3,vendedor:"WL-002",data:"07/03/2025",status:"aguardando"},
+  {id:"WL-PJ-0004",empresa:"Consultoria MD Associados",cnpj:"45.678.901/0001-33",responsavel:"Dra. Marina D.",plano:"Plus",vidas:22,vendedor:"WL-001",data:"09/03/2025",status:"ativo"},
+  {id:"WL-PJ-0005",empresa:"Logística Rápida Transportes",cnpj:"56.789.012/0001-44",responsavel:"Pedro Lopes",plano:"Especial",vidas:11,vendedor:"WL-003",data:"11/03/2025",status:"inadimplente"},
+  {id:"WL-PJ-0006",empresa:"Farmácia Saúde & Vida ME",cnpj:"67.890.123/0001-55",responsavel:"Sra. Cida Moura",plano:"Especial",vidas:6,vendedor:"WL-007",data:"16/03/2025",status:"ativo"},
+];
+const PROPOSTAS_SIND=[
+  {id:"WL-SI-0001",estipulante:"SINDISEP",subestipulante:"Prefeitura de São Paulo",plano:"Essencial",vidas:42,com_sind:5,com_vend:10,vendedor:"WL-002",data:"06/03/2025",status:"ativo"},
+  {id:"WL-SI-0002",estipulante:"SINDISEP",subestipulante:"Câmara Municipal SP",plano:"Especial",vidas:18,com_sind:5,com_vend:10,vendedor:"WL-002",data:"13/03/2025",status:"ativo"},
+  {id:"WL-SI-0003",estipulante:"SINTRAB",subestipulante:"Supermercado Bom Preço",plano:"Essencial",vidas:29,com_sind:4,com_vend:12,vendedor:"WL-006",data:"08/03/2025",status:"ativo"},
+  {id:"WL-SI-0004",estipulante:"ASSOC. SAÚDE & VIDA",subestipulante:"Construtora Alfa LTDA",plano:"Plus",vidas:12,com_sind:6,com_vend:12,vendedor:"WL-001",data:"15/03/2025",status:"aguardando"},
+  {id:"WL-SI-0005",estipulante:"SINTRAB",subestipulante:"Drogaria Mais Saúde",plano:"Essencial",vidas:9,com_sind:4,com_vend:12,vendedor:"WL-003",data:"18/03/2025",status:"ativo"},
+];
+
+function fmtMoeda(v){return "R$"+v.toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+function fmtPreco(plano,vidas){return fmtMoeda(PLANOS[plano].preco*vidas);}
+function getVendedor(cod){return VENDEDORES.find(v=>v.codigo===cod)||{nome:cod};}
+function initials(nome){return nome.split(" ").slice(0,2).map(n=>n[0]).join("").toUpperCase();}
+function badgeStatus(s){const p=STATUS_PAG[s]||{label:s,cls:"badge-gray"};return `<span class="badge ${p.cls}"><span class="badge-dot"></span>${p.label}</span>`;}
+function badgePlano(p){const pl=PLANOS[p]||{};return `<span class="badge ${pl.cls||'badge-gray'}">${p}</span>`;}
+
+function doLogin(){
+  const u=document.getElementById("login-user").value.trim();
+  const p=document.getElementById("login-pass").value.trim();
+  if((u==="admin"||u==="admin@welifesaude.com.br")&&p==="welife2025"){
+    document.getElementById("login-screen").style.display="none";
+    document.getElementById("app").style.display="block";
+    init();
+  }else{document.getElementById("login-error").style.display="block";}
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+function doLogout(){document.getElementById("app").style.display="none";document.getElementById("login-screen").style.display="flex";}
+
+const PAGE_TITLES={"dashboard":"Dashboard","vendedores":"Gestão de Vendedores","sindicatos":"Sindicatos & Associações","propostas-pf":"Contratos PF","propostas-pj":"Contratos PJ","propostas-sindicato":"Via Sindicato","financeiro":"Financeiro & Comissões","clientes":"Status de Clientes","relatorios":"Relatórios"};
+function showSection(id){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById("section-"+id).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>{if(n.getAttribute("onclick")&&n.getAttribute("onclick").includes("'"+id+"'"))n.classList.add("active");});
+  document.getElementById("page-title").textContent=PAGE_TITLES[id]||id;
+  closeSidebar();
+}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open");document.getElementById("sidebar-overlay").classList.toggle("open");}
+function closeSidebar(){document.getElementById("sidebar").classList.remove("open");document.getElementById("sidebar-overlay").classList.remove("open");}
+function openModal(id){document.getElementById(id).classList.add("open");}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+document.querySelectorAll(".modal-overlay").forEach(m=>{m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open");});});
+
+function setDate(){
+  const d=new Date();
+  document.getElementById("header-date").textContent=d.toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+}
+
+const MESES=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+const VENDAS=[22,31,47,38,52,44,61,55,48,67,58,71];
+function drawChart(){
+  const el=document.getElementById("chart-vendas");
+  if(!el)return;
+  const max=Math.max(...VENDAS);
+  el.innerHTML=VENDAS.map((v,i)=>`<div class="chart-bar" data-label="${MESES[i]}" style="height:${(v/max*100)}%" title="${MESES[i]}: ${v} vendas"></div>`).join("");
+}
+
+function renderTopVendedores(){
+  const body=document.getElementById("top-vendedores-body");
+  const sorted=[...VENDEDORES].filter(v=>v.status==="ativo").sort((a,b)=>b.contratos-a.contratos).slice(0,6);
+  const medals=["🥇","🥈","🥉","","",""];
+  body.innerHTML=sorted.map((v,i)=>{
+    const receita=v.contratos*29.90;
+    const com=receita*(v.comissao/100);
+    return `<tr>
+      <td><span style="font-size:16px">${medals[i]||i+1}</span></td>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar">${initials(v.nome)}</div><div style="font-weight:600">${v.nome}</div></div></td>
+      <td><span class="badge badge-navy" style="font-size:11px">${v.codigo}</span></td>
+      <td><strong>${v.contratos}</strong></td>
+      <td>${v.contratos*2}</td>
+      <td>${fmtMoeda(receita)}</td>
+      <td style="color:var(--teal-darker);font-weight:700">${fmtMoeda(com)}</td>
+      <td><span class="badge badge-teal"><span class="badge-dot"></span>Ativo</span></td>
+    </tr>`;
+  }).join("");
+}
+
+let vFiltro={q:"",status:""};
+function renderVendedores(){
+  const body=document.getElementById("vendedores-body");
+  let data=VENDEDORES.filter(v=>{
+    const q=vFiltro.q.toLowerCase();
+    return(!q||v.nome.toLowerCase().includes(q)||v.codigo.toLowerCase().includes(q)||v.cpf.includes(q))&&(!vFiltro.status||v.status===vFiltro.status);
+  });
+  document.getElementById("vendedores-count").textContent=`${data.length} vendedor(es)`;
+  body.innerHTML=data.map(v=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar">${initials(v.nome)}</div><div><div style="font-weight:600">${v.nome}</div><div style="font-size:12px;color:var(--text-muted)">${v.email}</div></div></div></td>
+    <td><span class="badge badge-navy" style="font-size:11px">${v.codigo}</span></td>
+    <td style="font-size:12.5px;color:var(--text-soft)">${v.cpf}</td>
+    <td style="font-size:13px">${v.whatsapp}</td>
+    <td style="font-size:13px">${v.banco}</td>
+    <td><span class="badge badge-teal">${v.comissao}%</span></td>
+    <td><strong>${v.contratos}</strong></td>
+    <td>${v.status==="ativo"?'<span class="badge badge-teal"><span class="badge-dot"></span>Ativo</span>':'<span class="badge badge-gray"><span class="badge-dot"></span>Inativo</span>'}</td>
+    <td><div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-ghost btn-xs"><svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg></button>
+      <label class="toggle"><input type="checkbox" ${v.status==="ativo"?"checked":""} onchange="toggleV(${v.id},this.checked)"><span class="toggle-slider"></span></label>
+    </div></td>
+  </tr>`).join("");
+}
+function filterVendedores(q){vFiltro.q=q;renderVendedores();}
+function filterVendedoresStatus(s){vFiltro.status=s;renderVendedores();}
+function toggleV(id,c){const v=VENDEDORES.find(x=>x.id===id);if(v){v.status=c?"ativo":"inativo";renderVendedores();}}
+
+function renderSindicatos(){
+  const body=document.getElementById("sindicatos-body");
+  body.innerHTML=SINDICATOS.map(s=>`<tr>
+    <td><strong>${s.nome}</strong></td>
+    <td style="font-size:12.5px;color:var(--text-soft)">${s.cnpj}</td>
+    <td>${s.responsavel}</td>
+    <td style="font-size:13px">${s.whatsapp}</td>
+    <td><span class="badge badge-teal">${s.comissao}%</span></td>
+    <td><strong>${s.empresas}</strong> empresas</td>
+    <td>${s.status==="ativo"?'<span class="badge badge-teal"><span class="badge-dot"></span>Ativo</span>':'<span class="badge badge-gray"><span class="badge-dot"></span>Inativo</span>'}</td>
+    <td><button class="btn btn-ghost btn-xs"><svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg></button></td>
+  </tr>`).join("");
+}
+function filterSindicatos(q){document.querySelectorAll("#sindicatos-body tr").forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?"":"none";});}
+
+let pfF={q:"",status:"",plano:""};
+function renderPF(){
+  const body=document.getElementById("pf-body");
+  let data=PROPOSTAS_PF.filter(p=>{
+    const q=pfF.q.toLowerCase();
+    const vend=getVendedor(p.vendedor);
+    return(!q||p.titular.toLowerCase().includes(q)||p.cpf.includes(q)||vend.nome.toLowerCase().includes(q))&&(!pfF.status||p.status===pfF.status)&&(!pfF.plano||p.plano===pfF.plano);
+  });
+  document.getElementById("pf-count").textContent=`${data.length} contrato(s) encontrado(s)`;
+  document.getElementById("pf-total-val").textContent=fmtMoeda(data.reduce((s,p)=>s+PLANOS[p.plano].preco*p.vidas,0))+"/mês";
+  body.innerHTML=data.map(p=>{
+    const vend=getVendedor(p.vendedor);
+    return `<tr>
+      <td><span style="font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--teal-darker)">${p.id}</span></td>
+      <td><strong>${p.titular}</strong></td>
+      <td style="font-size:12.5px;color:var(--text-soft)">${p.cpf}</td>
+      <td>${badgePlano(p.plano)}</td>
+      <td>${p.vidas}</td>
+      <td><strong>${fmtPreco(p.plano,p.vidas)}</strong></td>
+      <td><div style="font-size:13px">${vend.nome}<div style="font-size:11px;color:var(--text-muted)">${p.vendedor}</div></div></td>
+      <td style="font-size:12.5px;white-space:nowrap">${p.data}</td>
+      <td>${badgeStatus(p.status)}</td>
+      <td><button class="btn btn-ghost btn-xs" onclick="showDetalhe('pf','${p.id}')">Ver</button></td>
+    </tr>`;
+  }).join("");
+}
+function filterPF(q){pfF.q=q;renderPF();}
+function filterPFStatus(s){pfF.status=s;renderPF();}
+function filterPFPlano(pl){pfF.plano=pl;renderPF();}
+
+let pjF={q:"",status:""};
+function renderPJ(){
+  const body=document.getElementById("pj-body");
+  let data=PROPOSTAS_PJ.filter(p=>{
+    const q=pjF.q.toLowerCase();
+    const vend=getVendedor(p.vendedor);
+    return(!q||p.empresa.toLowerCase().includes(q)||p.cnpj.includes(q)||vend.nome.toLowerCase().includes(q))&&(!pjF.status||p.status===pjF.status);
+  });
+  document.getElementById("pj-count").textContent=`${data.length} contrato(s)`;
+  document.getElementById("pj-total-val").textContent=fmtMoeda(data.reduce((s,p)=>s+PLANOS[p.plano].preco*p.vidas,0))+"/mês";
+  body.innerHTML=data.map(p=>{
+    const vend=getVendedor(p.vendedor);
+    return `<tr>
+      <td><span style="font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--teal-darker)">${p.id}</span></td>
+      <td><strong>${p.empresa}</strong></td>
+      <td style="font-size:12px;color:var(--text-soft)">${p.cnpj}</td>
+      <td style="font-size:13px">${p.responsavel}</td>
+      <td>${badgePlano(p.plano)}</td>
+      <td>${p.vidas}</td>
+      <td><strong>${fmtPreco(p.plano,p.vidas)}</strong></td>
+      <td style="font-size:13px">${vend.nome}</td>
+      <td style="font-size:12.5px;white-space:nowrap">${p.data}</td>
+      <td>${badgeStatus(p.status)}</td>
+      <td><button class="btn btn-ghost btn-xs" onclick="showDetalhe('pj','${p.id}')">Ver</button></td>
+    </tr>`;
+  }).join("");
+}
+function filterPJ(q){pjF.q=q;renderPJ();}
+function filterPJStatus(s){pjF.status=s;renderPJ();}
+
+function renderSind(){
+  const body=document.getElementById("sind-body");
+  body.innerHTML=PROPOSTAS_SIND.map(p=>`<tr>
+    <td><span style="font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--teal-darker)">${p.id}</span></td>
+    <td><strong>${p.estipulante}</strong></td>
+    <td style="font-size:13px">${p.subestipulante}</td>
+    <td>${badgePlano(p.plano)}</td>
+    <td>${p.vidas}</td>
+    <td><strong>${fmtPreco(p.plano,p.vidas)}</strong></td>
+    <td><span class="badge badge-info">${p.com_sind}%</span></td>
+    <td><span class="badge badge-teal">${p.com_vend}%</span></td>
+    <td>${badgeStatus(p.status)}</td>
+    <td><button class="btn btn-ghost btn-xs" onclick="showDetalhe('sind','${p.id}')">Ver</button></td>
+  </tr>`).join("");
+}
+function filterSind(q){document.querySelectorAll("#sind-body tr").forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?"":"none";});}
+
+function renderComissoes(){
+  const bv=document.getElementById("com-vendedores-body");
+  bv.innerHTML=VENDEDORES.filter(v=>v.status==="ativo"&&v.contratos>0).map(v=>{
+    const com=v.contratos*29.90*(v.comissao/100);
+    const pago=v.id%2===0;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">${initials(v.nome)}</div>${v.nome}</div></td>
+      <td>${v.contratos}</td><td>${v.comissao}%</td>
+      <td style="color:var(--navy);font-weight:700">${fmtMoeda(com)}</td>
+      <td>${pago?'<span class="badge badge-teal"><span class="badge-dot"></span>Pago</span>':'<span class="badge badge-warning"><span class="badge-dot"></span>Pendente</span>'}</td>
+      <td><button class="btn btn-teal btn-xs">${pago?"Reenviar":"Pagar"}</button></td>
+    </tr>`;
+  }).join("");
+  const bs=document.getElementById("com-sindicatos-body");
+  bs.innerHTML=SINDICATOS.filter(s=>s.status==="ativo"&&s.empresas>0).map(s=>{
+    const vidas=s.empresas*8;
+    const com=vidas*19.90*(s.comissao/100);
+    const pago=s.id%2!==0;
+    return `<tr>
+      <td><strong>${s.nome.split("—")[0].trim()}</strong></td>
+      <td>${vidas}</td><td>${s.comissao}%</td>
+      <td style="color:var(--navy);font-weight:700">${fmtMoeda(com)}</td>
+      <td>${pago?'<span class="badge badge-teal"><span class="badge-dot"></span>Pago</span>':'<span class="badge badge-warning"><span class="badge-dot"></span>Pendente</span>'}</td>
+      <td><button class="btn btn-teal btn-xs">${pago?"Reenviar":"Pagar"}</button></td>
+    </tr>`;
+  }).join("");
+}
+
+const ALL_CLIENTS=[
+  ...PROPOSTAS_PF.map(p=>(({nome:p.titular,tipo:"PF",plano:p.plano,vidas:p.vidas,status:p.status,vendedor:getVendedor(p.vendedor).nome,venc:"10"})))),
+  ...PROPOSTAS_PJ.map(p=>(({nome:p.empresa,tipo:"PJ",plano:p.plano,vidas:p.vidas,status:p.status,vendedor:getVendedor(p.vendedor).nome,venc:"15"})))),
+  ...PROPOSTAS_SIND.map(p=>(({nome:p.subestipulante,tipo:"Sind.",plano:p.plano,vidas:p.vidas,status:p.status,vendedor:p.estipulante,venc:"05"})))),
+];
+let cF={q:"",tab:"todos"};
+function renderClientes(){
+  const body=document.getElementById("clientes-body");
+  let data=ALL_CLIENTS.filter(c=>{
+    const q=cF.q.toLowerCase();
+    return(!q||c.nome.toLowerCase().includes(q)||c.vendedor.toLowerCase().includes(q))&&(cF.tab==="todos"||c.status===cF.tab);
+  });
+  document.getElementById("clientes-count").textContent=`${data.length} cliente(s)`;
+  body.innerHTML=data.map(c=>`<tr>
+    <td><strong>${c.nome}</strong></td>
+    <td><span class="badge badge-gray" style="font-size:11px">${c.tipo}</span></td>
+    <td>${badgePlano(c.plano)}</td>
+    <td>${c.vidas}</td>
+    <td><strong>${fmtPreco(c.plano,c.vidas)}</strong></td>
+    <td style="font-size:13px">Dia ${c.venc}</td>
+    <td>${badgeStatus(c.status)}</td>
+    <td style="font-size:13px">${c.vendedor}</td>
+    <td><button class="btn btn-ghost btn-xs">Detalhe</button>${c.status==="inadimplente"?' <button class="btn btn-danger btn-xs">Cobrar</button>':""}</td>
+  </tr>`).join("");
+}
+function filterClientesTab(el,tab){cF.tab=tab;document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));el.classList.add("active");renderClientes();}
+function filterClientes(q){cF.q=q;renderClientes();}
+
+function showDetalhe(tipo,id){
+  let html="";
+  if(tipo==="pf"){
+    const p=PROPOSTAS_PF.find(x=>x.id===id);
+    const vend=getVendedor(p.vendedor);
+    document.getElementById("modal-detalhe-title").textContent=`Proposta ${p.id}`;
+    html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div><div style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:800;color:var(--navy)">${p.titular}</div><div style="font-size:13px;color:var(--text-muted)">CPF: ${p.cpf}</div></div>
+      ${badgeStatus(p.status)}
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Proposta</div><div class="detail-value" style="color:var(--teal-darker)">${p.id}</div></div>
+      <div class="detail-item"><div class="detail-label">Emissão</div><div class="detail-value">${p.data}</div></div>
+      <div class="detail-item"><div class="detail-label">Plano</div><div class="detail-value">${p.plano}</div></div>
+      <div class="detail-item"><div class="detail-label">Total de vidas</div><div class="detail-value">${p.vidas}</div></div>
+      <div class="detail-item"><div class="detail-label">Valor mensal</div><div class="detail-value" style="color:var(--teal-darker);font-size:18px">${fmtPreco(p.plano,p.vidas)}</div></div>
+      <div class="detail-item"><div class="detail-label">Vendedor</div><div class="detail-value">${vend.nome}</div></div>
+    </div>
+    ${p.dependentes.length?`<div class="form-section-title">Dependentes</div><ul style="padding-left:18px;font-size:14px;line-height:2">${p.dependentes.map(d=>`<li>${d}</li>`).join("")}</ul>`:""}`;
+  }else if(tipo==="pj"){
+    const p=PROPOSTAS_PJ.find(x=>x.id===id);
+    const vend=getVendedor(p.vendedor);
+    document.getElementById("modal-detalhe-title").textContent=`Proposta ${p.id}`;
+    html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div><div style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:800;color:var(--navy)">${p.empresa}</div><div style="font-size:13px;color:var(--text-muted)">CNPJ: ${p.cnpj}</div></div>
+      ${badgeStatus(p.status)}
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Proposta</div><div class="detail-value" style="color:var(--teal-darker)">${p.id}</div></div>
+      <div class="detail-item"><div class="detail-label">Responsável</div><div class="detail-value">${p.responsavel}</div></div>
+      <div class="detail-item"><div class="detail-label">Emissão</div><div class="detail-value">${p.data}</div></div>
+      <div class="detail-item"><div class="detail-label">Plano</div><div class="detail-value">${p.plano}</div></div>
+      <div class="detail-item"><div class="detail-label">Beneficiários</div><div class="detail-value">${p.vidas} vidas</div></div>
+      <div class="detail-item"><div class="detail-label">Valor mensal</div><div class="detail-value" style="color:var(--teal-darker);font-size:18px">${fmtPreco(p.plano,p.vidas)}</div></div>
+      <div class="detail-item"><div class="detail-label">Vendedor</div><div class="detail-value">${vend.nome}</div></div>
+    </div>`;
+  }else{
+    const p=PROPOSTAS_SIND.find(x=>x.id===id);
+    const val=PLANOS[p.plano].preco*p.vidas;
+    document.getElementById("modal-detalhe-title").textContent=`Proposta ${p.id}`;
+    html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div><div style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:800;color:var(--navy)">${p.subestipulante}</div><div style="font-size:13px;color:var(--text-muted)">via ${p.estipulante}</div></div>
+      ${badgeStatus(p.status)}
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Proposta</div><div class="detail-value" style="color:var(--teal-darker)">${p.id}</div></div>
+      <div class="detail-item"><div class="detail-label">Estipulante</div><div class="detail-value">${p.estipulante}</div></div>
+      <div class="detail-item"><div class="detail-label">Plano</div><div class="detail-value">${p.plano}</div></div>
+      <div class="detail-item"><div class="detail-label">Vidas</div><div class="detail-value">${p.vidas}</div></div>
+      <div class="detail-item"><div class="detail-label">Valor total</div><div class="detail-value" style="color:var(--teal-darker);font-size:18px">${fmtMoeda(val)}/mês</div></div>
+      <div class="detail-item"><div class="detail-label">Com. Sindicato</div><div class="detail-value">${p.com_sind}% = ${fmtMoeda(val*(p.com_sind/100))}</div></div>
+      <div class="detail-item"><div class="detail-label">Com. Vendedor</div><div class="detail-value">${p.com_vend}% = ${fmtMoeda(val*(p.com_vend/100))}</div></div>
+    </div>`;
+  }
+  document.getElementById("modal-detalhe-body").innerHTML=html;
+  openModal("modal-detalhe");
+}
+
+function populateRelSelect(){
+  const sv=document.getElementById("rel-vendedor");
+  const ss=document.getElementById("rel-sindicato");
+  VENDEDORES.forEach(v=>{const o=document.createElement("option");o.textContent=`${v.nome} (${v.codigo})`;o.value=v.codigo;sv.appendChild(o);});
+  SINDICATOS.forEach(s=>{const o=document.createElement("option");o.textContent=s.nome.split("—")[0].trim();o.value=s.id;ss.appendChild(o);});
+}
+
+function init(){
+  setDate();
+  drawChart();
+  renderTopVendedores();
+  renderVendedores();
+  renderSindicatos();
+  renderPF();
+  renderPJ();
+  renderSind();
+  renderComissoes();
+  renderClientes();
+  populateRelSelect();
+}
+</script>
+</body>
+</html>
